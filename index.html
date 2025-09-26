@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hogwarts Adventure</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stone-theme">
+  <!-- Music Control -->
+  <div class="music-control">
+    <button onclick="toggleMusic()">🔊 Toggle Music</button>
+  </div>
+
+  <!-- Welcome Screen -->
+  <div id="welcome-screen">
+    <h1>⚡ Hogwarts Adventure ⚡</h1>
+    <p>Choose your adventure and step into the Wizarding World!</p>
+    <div class="menu-buttons">
+      <button onclick="startAdventure('Philosopher\'s Stone')">Philosopher's Stone</button>
+      <button onclick="startAdventure('Chamber of Secrets')">Chamber of Secrets</button>
+      <button onclick="startAdventure('Prisoner of Azkaban')">Prisoner of Azkaban</button>
+      <button onclick="startAdventure('Goblet of Fire')">Goblet of Fire</button>
+      <button onclick="startAdventure('Order of the Phoenix')">Order of the Phoenix</button>
+      <button onclick="startAdventure('Half-Blood Prince')">Half-Blood Prince</button>
+      <button onclick="startAdventure('Deathly Hallows')">Deathly Hallows</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="hidden">
+    <h2 id="adventure-title"></h2>
+    <p id="question-text"></p>
+    <div id="choices-container" class="choices-grid"></div>
+    <button id="back-button" onclick="showWelcome()">← Back to Main Menu</button>
+  </div>
+
+  <!-- Background Music -->
+  <audio id="bg-music" loop>
+    <source src="hogwarts-theme.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const questions = {
+      "Philosopher's Stone": [
+        {
+          text: "You receive your Hogwarts letter. What do you do?",
+          choices: [
+            { text: "Show it to everyone!", points: 2 },
+            { text: "Keep it secret.", points: 1 },
+            { text: "Burn it. Magic isn't real!", points: 0 },
+            { text: "Frame it on your wall.", points: 3 }
+          ]
+        },
+        {
+          text: "The Sorting Hat is on your head. What do you choose?",
+          choices: [
+            { text: "Gryffindor!", points: 3 },
+            { text: "Slytherin!", points: 2 },
+            { text: "Hufflepuff!", points: 1 },
+            { text: "Ravenclaw!", points: 2 }
+          ]
+        },
+        {
+          text: "You suspect someone is after the Stone. What now?",
+          choices: [
+            { text: "Tell Dumbledore immediately!", points: 3 },
+            { text: "Investigate with friends.", points: 2 },
+            { text: "Ignore it and focus on studies.", points: 1 },
+            { text: "Sell the info to Malfoy.", points: 0 }
+          ]
+        },
+        {
+          text: "You face a life-size chess game. Your move?",
+          choices: [
+            { text: "Be the knight!", points: 3 },
+            { text: "Hide and let others play.", points: 1 },
+            { text: "Charge straight at the pieces!", points: 0 },
+            { text: "Plan strategically.", points: 2 }
+          ]
+        },
+        {
+          text: "You confront Professor Quirrell. What do you do?",
+          choices: [
+            { text: "Fight bravely!", points: 3 },
+            { text: "Negotiate.", points: 2 },
+            { text: "Run away screaming.", points: 1 },
+            { text: "Side with Voldemort.", points: 0 }
+          ]
+        },
+        {
+          text: "The Stone is safe! What will you do next year?",
+          choices: [
+            { text: "Prepare for more adventures!", points: 3 },
+            { text: "Stay low-key this time.", points: 2 },
+            { text: "Quit Hogwarts forever.", points: 0 },
+            { text: "Try to become Head Boy/Girl.", points: 1 }
+          ]
+        }
+      ],
+      "Chamber of Secrets": [
+        {
+          text: "Mysterious voices echo in the halls. What do you do?",
+          choices: [
+            { text: "Investigate right away!", points: 3 },
+            { text: "Tell a professor.", points: 2 },
+            { text: "Ignore it completely.", points: 1 },
+            { text: "Blame Peeves.", points: 0 }
+          ]
+        },
+        {
+          text: "A message appears: 'The Chamber of Secrets has been opened!'",
+          choices: [
+            { text: "Alert everyone!", points: 2 },
+            { text: "Start solving the mystery yourself.", points: 3 },
+            { text: "Run away!", points: 1 },
+            { text: "Laugh and call it a prank.", points: 0 }
+          ]
+        },
+        {
+          text: "A monster is loose in Hogwarts!",
+          choices: [
+            { text: "Hunt it down.", points: 3 },
+            { text: "Stay in your dorm.", points: 1 },
+            { text: "Hide in the library.", points: 2 },
+            { text: "Feed it a Slytherin.", points: 0 }
+          ]
+        },
+        {
+          text: "You find the entrance to the Chamber. Who do you bring?",
+          choices: [
+            { text: "Harry and Ron.", points: 3 },
+            { text: "Professor Lockhart.", points: 1 },
+            { text: "No one — go alone!", points: 2 },
+            { text: "Bring Malfoy for bait.", points: 0 }
+          ]
+        },
+        {
+          text: "Face-to-face with the Basilisk! Your action?",
+          choices: [
+            { text: "Fight it bravely!", points: 3 },
+            { text: "Close your eyes and hope.", points: 1 },
+            { text: "Run as fast as possible.", points: 0 },
+            { text: "Negotiate with it.", points: 2 }
+          ]
+        },
+        {
+          text: "Tom Riddle is defeated! How do you feel?",
+          choices: [
+            { text: "Proud and heroic!", points: 3 },
+            { text: "Relieved it's over.", points: 2 },
+            { text: "Angry no one helped.", points: 1 },
+            { text: "Eager for the next mystery.", points: 3 }
+          ]
+        }
+      ]
+      // Add Goblet of Fire, Order of the Phoenix, Half-Blood Prince, and Deathly Hallows here
+    };
+
+    let currentAdventure = "";
+    let currentQuestion = 0;
+    let score = 0;
+
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const title = document.getElementById("adventure-title");
+    const questionText = document.getElementById("question-text");
+    const choicesContainer = document.getElementById("choices-container");
+    const bgMusic = document.getElementById("bg-music");
+
+    // Toggle Music
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play();
+      } else {
+        bgMusic.pause();
+      }
+    }
+
+    // Start Adventure
+    function startAdventure(topic) {
+      currentAdventure = topic;
+      currentQuestion = 0;
+      score = 0;
+
+      // Clear previous theme
+      document.body.className = "";
+
+      // Set background theme based on topic
+      if (topic === "Philosopher's Stone") document.body.classList.add("stone-theme");
+      else if (topic === "Chamber of Secrets") document.body.classList.add("chamber-theme");
+      else if (topic === "Prisoner of Azkaban") document.body.classList.add("prisoner-theme");
+      else if (topic === "Goblet of Fire") document.body.classList.add("goblet-theme");
+      else if (topic === "Order of the Phoenix") document.body.classList.add("phoenix-theme");
+      else if (topic === "Half-Blood Prince") document.body.classList.add("prince-theme");
+      else if (topic === "Deathly Hallows") document.body.classList.add("hallows-theme");
+
+      welcomeScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      title.textContent = topic;
+      showQuestion();
+    }
+
+    // Display Question
+    function showQuestion() {
+      const adventure = questions[currentAdventure];
+      const current = adventure[currentQuestion];
+
+      questionText.textContent = current.text;
+      choicesContainer.innerHTML = "";
+
+      current.choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.classList.add("btn-choice");
+        button.textContent = choice.text;
+        button.onclick = () => selectChoice(choice.points);
+        choicesContainer.appendChild(button);
+      });
+    }
+
+    // Handle Choice
+    function selectChoice(points) {
+      score += points;
+      currentQuestion++;
+
+      const adventure = questions[currentAdventure];
+      if (currentQuestion < adventure.length) {
+        showQuestion();
+      } else {
+        showEnding();
+      }
+    }
+
+    // Display Ending
+    function showEnding() {
+      choicesContainer.innerHTML = "";
+      let endingText = "";
+
+      if (score >= 15) {
+        endingText = "You are a true hero! 🌟 You defeated the Dark Lord and saved Hogwarts!";
+      } else if (score >= 8) {
+        endingText = "You survived the adventure! ⚔️ Though there’s room to grow, Hogwarts is safe… for now.";
+      } else {
+        endingText = "Darkness prevails… 💀 Your actions have led to Hogwarts falling into chaos!";
+      }
+
+      questionText.textContent = endingText;
+    }
+
+    // Back to Welcome
+    function showWelcome() {
+      gameScreen.classList.add("hidden");
+      welcomeScreen.classList.remove("hidden");
+      document.body.className = "stone-theme";
+    }
+  </script>
+</body>
+</html>
